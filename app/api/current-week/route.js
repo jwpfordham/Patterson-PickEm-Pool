@@ -12,8 +12,8 @@ export async function POST(request) {
     return NextResponse.json({ error: "Wrong passcode" }, { status: 401 });
   }
   const num = Number(week);
-  if (!Number.isInteger(num) || num < 1 || num > 18) {
-    return NextResponse.json({ error: "Week must be between 1 and 18" }, { status: 400 });
+  if (!Number.isInteger(num) || num < 1 || num > 22) {
+    return NextResponse.json({ error: "Week must be between 1 and 22" }, { status: 400 });
   }
   const saved = await setCurrentWeek(num);
   return NextResponse.json({ week: saved });
