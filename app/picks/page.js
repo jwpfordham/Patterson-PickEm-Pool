@@ -174,7 +174,7 @@ export default function PicksPage({ searchParams }) {
             <div className="all-picks">
               {roster.map((name) => {
                 const theirPicks = picks[name] || {};
-                const count = Object.keys(theirPicks).length;
+                const count = games.filter((g) => theirPicks[g.id]).length;
                 return (
                   <details className="player-picks" key={name}>
                     <summary>
