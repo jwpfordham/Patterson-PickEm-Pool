@@ -54,6 +54,7 @@ export default async function HomePage({ searchParams }) {
           <a href="/season" className="pick-btn" style={{ display: "inline-block", fontWeight: 700, marginRight: 10 }}>Season Standings →</a>
           <a href="/graphs" className="pick-btn" style={{ display: "inline-block", fontWeight: 700, marginRight: 10 }}>Graphs →</a>
           <a href="/rivalry" className="pick-btn" style={{ display: "inline-block", fontWeight: 700, marginRight: 10 }}>Rivalry →</a>
+                    <a href="/hunt" className="pick-btn" style={{ display: "inline-block", fontWeight: 700, marginRight: 10 }}>Playoff Hunt →</a>
           <a href="/messages" className="pick-btn" style={{ display: "inline-block", fontWeight: 700 }}>Talk Therapy →</a>
         </p>
 
