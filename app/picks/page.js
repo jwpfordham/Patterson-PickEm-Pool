@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "pickem_player_name";
 
+const PLAYOFF_NAMES = {
+  19: "Wild Card",
+  20: "Divisional Round",
+  21: "Conference Championships",
+  22: "Super Bowl",
+};
+
 function formatTime(iso) {
   if (!iso) return null;
   const d = new Date(iso);
@@ -22,6 +29,8 @@ export default function PicksPage({ searchParams }) {
   const [player, setPlayer] = useState("");
   const [pendingName, setPendingName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [tbInput, setTbInput] = useState(null);
+  const [tbMessage, setTbMessage] = useState("");
 
   useEffect(() => {
     const saved = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
@@ -74,6 +83,23 @@ export default function PicksPage({ searchParams }) {
     }
   }
 
+  async function saveTiebreak(value) {
+    setTbMessage("");
+    const res = await fetch("/api/picks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ week, player, tiebreak: value }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setPicks(data.picks);
+      setTbInput(null);
+      setTbMessage("Saved!");
+    } else {
+      setTbMessage(data.error || "Could not save");
+    }
+  }
+
   if (loading) {
     return (
       <main className="board">
@@ -117,7 +143,7 @@ export default function PicksPage({ searchParams }) {
     <main className="board">
       <div className="board-panel">
         <h1 className="title" style={{ fontSize: "2rem" }}>
-          Make Your Picks — Week {week}
+          Make Your Picks — Week {week}{PLAYOFF_NAMES[week] ? ` (${PLAYOFF_NAMES[week]})` : ""}
         </h1>
         <p className="subtitle" style={{ fontSize: "0.95rem" }}>
           Playing as {player} ·{" "}
@@ -127,7 +153,7 @@ export default function PicksPage({ searchParams }) {
         </p>
 
         <div className="week-switcher">
-          {Array.from({ length: 18 }, (_, i) => i + 1).map((w) => (
+          {Array.from({ length: 22 }, (_, i) => i + 1).map((w) => (
             <a key={w} href={`/picks?week=${w}`} className={`week-pill ${w === week ? "active" : ""}`}>{w}</a>
           ))}
         </div>
@@ -168,6 +194,28 @@ export default function PicksPage({ searchParams }) {
           })}
         </div>
 
+        {week >= 19 && games.length > 0 && (
+          <div className="pick-row" style={{ marginTop: 16 }}>
+            <div className="game-when">Tiebreaker · {games[games.length - 1].away} at {games[games.length - 1].home}</div>
+            <p style={{ margin: "6px 0 10px", fontSize: "0.95rem" }}>
+              Guess the TOTAL points scored by both teams in the last game of the week. Closest guess breaks a tie.
+            </p>
+            <input
+              type="number"
+              min="0"
+              max="200"
+              value={tbInput !== null ? tbInput : (myPicks.__tiebreak ? myPicks.__tiebreak.guess : "")}
+              onChange={(e) => setTbInput(e.target.value)}
+              style={{ width: 110, padding: "8px", borderRadius: 6, marginRight: 10 }}
+            />
+            <button onClick={() => saveTiebreak(tbInput !== null ? tbInput : (myPicks.__tiebreak ? myPicks.__tiebreak.guess : ""))}>Save guess</button>
+            {tbMessage && <span className="pick-time" style={{ marginLeft: 10 }}>{tbMessage}</span>}
+            {myPicks.__tiebreak && tbInput === null && !tbMessage && (
+              <div className="pick-time">Your guess: {myPicks.__tiebreak.guess} · {formatTime(myPicks.__tiebreak.at)}</div>
+            )}
+          </div>
+        )}
+
         {games.length > 0 && (
           <>
             <h2 className="section-heading">Everyone&apos;s Picks</h2>
@@ -192,7 +240,10 @@ export default function PicksPage({ searchParams }) {
                           </li>
                         );
                       })}
-                      {count === 0 && <li className="spread-tbd">No picks yet</li>}
+                      {theirPicks.__tiebreak && (
+                        <li>Tiebreaker guess: <strong>{theirPicks.__tiebreak.guess}</strong>{" "}<span className="pick-time">({formatTime(theirPicks.__tiebreak.at)})</span></li>
+                      )}
+                      {count === 0 && !theirPicks.__tiebreak && <li className="spread-tbd">No picks yet</li>}
                     </ul>
                   </details>
                 );
