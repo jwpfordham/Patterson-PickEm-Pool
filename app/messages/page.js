@@ -134,7 +134,7 @@ export default function MessagesPage({ searchParams }) {
         </p>
 
         <div className="week-switcher">
-          {Array.from({ length: 18 }, (_, i) => i + 1).map((w) => (
+          {Array.from({ length: 22 }, (_, i) => i + 1).map((w) => (
             <a key={w} href={`/messages?week=${w}`} onClick={(e) => { e.preventDefault(); setWeek(w); loadMessagesForWeek(w); }} className={`week-pill ${w === week ? "active" : ""}`}>{w}</a>
           ))}
         </div>
