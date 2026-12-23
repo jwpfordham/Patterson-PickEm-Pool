@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSchedule, setSchedule, getOrSyncSchedule, getScheduleReadOnly } from "@/lib/kv";
+import { getSchedule, setSchedule, getOrSyncSchedule, getScheduleReadOnly, addRemoved } from "@/lib/kv";
 import { SEASON_SEED } from "@/lib/season-seed";
 import { roundSpread } from "@/lib/rounding";
 
@@ -39,6 +39,7 @@ export async function POST(request) {
   }
 
   if (action === "removeGame") {
+    await addRemoved(week, body.gameId);
     const games = (await getSchedule(week)) || [];
     const saved = await setSchedule(week, games.filter((g) => g.id !== body.gameId));
     return NextResponse.json({ week, games: saved });
