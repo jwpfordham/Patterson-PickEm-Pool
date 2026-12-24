@@ -52,7 +52,7 @@ export default function RivalryPage() {
       const cwRes = await fetch("/api/current-week").then((r) => r.json());
       setCurrentWeek(cwRes.week);
 
-      const weekNums = Array.from({ length: cwRes.week }, (_, i) => i + 1);
+      const weekNums = Array.from({ length: Math.min(cwRes.week, 18) }, (_, i) => i + 1);
       const results = await Promise.all(
         weekNums.map(async (week) => {
           const [scheduleRes, picksRes] = await Promise.all([
